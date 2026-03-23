@@ -1,2 +1,2 @@
-clang-12
-libomp-12-dev
+clang-10
+libomp-10-dev
