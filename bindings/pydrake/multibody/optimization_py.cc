@@ -185,50 +185,57 @@ PYBIND11_MODULE(optimization, m) {
     using Class = Toppra;
     constexpr auto& cls_doc = doc.Toppra;
     py::class_<Class>(m, "Toppra", cls_doc.doc)
-        .def(py::init<const Trajectory<double>&, const MultibodyPlant<double>&,
-                 const Eigen::Ref<const Eigen::VectorXd>&>(),
+        .def(
+            py::init<const Trajectory<double> &, const MultibodyPlant<double> &,
+                     const Eigen::Ref<const Eigen::VectorXd> &>(),
             py::arg("path"), py::arg("plant"), py::arg("gridpoints"),
             cls_doc.ctor.doc)
         .def_static("CalcGridPoints", &Class::CalcGridPoints, py::arg("path"),
-            py::arg("options"), cls_doc.CalcGridPoints.doc)
+                    py::arg("options"), cls_doc.CalcGridPoints.doc)
         .def("SolvePathParameterization", &Class::SolvePathParameterization,
-            cls_doc.SolvePathParameterization.doc)
+             cls_doc.SolvePathParameterization.doc)
         .def("AddJointVelocityLimit", &Class::AddJointVelocityLimit,
-            py::arg("lower_limit"), py::arg("upper_limit"),
-            cls_doc.AddJointVelocityLimit.doc)
+             py::arg("lower_limit"), py::arg("upper_limit"),
+             cls_doc.AddJointVelocityLimit.doc)
         .def("AddJointAccelerationLimit", &Class::AddJointAccelerationLimit,
-            py::arg("lower_limit"), py::arg("upper_limit"),
-            py::arg("discretization") = ToppraDiscretization::kInterpolation,
-            cls_doc.AddJointAccelerationLimit.doc)
+             py::arg("lower_limit"), py::arg("upper_limit"),
+             py::arg("discretization") = ToppraDiscretization::kInterpolation,
+             cls_doc.AddJointAccelerationLimit.doc)
         .def("AddJointTorqueLimit", &Class::AddJointTorqueLimit,
-            py::arg("lower_limit"), py::arg("upper_limit"),
-            py::arg("discretization") = ToppraDiscretization::kInterpolation,
-            cls_doc.AddJointTorqueLimit.doc)
+             py::arg("lower_limit"), py::arg("upper_limit"),
+             py::arg("discretization") = ToppraDiscretization::kInterpolation,
+             cls_doc.AddJointTorqueLimit.doc)
         .def("AddFrameVelocityLimit", &Class::AddFrameVelocityLimit,
-            py::arg("constraint_frame"), py::arg("lower_limit"),
-            py::arg("upper_limit"), cls_doc.AddFrameVelocityLimit.doc)
+             py::arg("constraint_frame"), py::arg("lower_limit"),
+             py::arg("upper_limit"), cls_doc.AddFrameVelocityLimit.doc)
         .def("AddFrameTranslationalSpeedLimit",
-            py::overload_cast<const Frame<double>&, const double&>(
+             py::overload_cast<const Frame<double> &, const double &,
+                               const double &>(
+                 &Class::AddFrameTranslationalSpeedLimit),
+             py::arg("constraint_frame"), py::arg("lower_limit"),
+             py::arg("upper_limit"),
+             cls_doc.AddFrameTranslationalSpeedLimit.doc_const)
+        .def(
+            "AddFrameTranslationalSpeedLimit",
+            py::overload_cast<const Frame<double> &, const Trajectory<double> &,
+                              const Trajectory<double> &>(
                 &Class::AddFrameTranslationalSpeedLimit),
-            py::arg("constraint_frame"), py::arg("upper_limit"),
-            cls_doc.AddFrameTranslationalSpeedLimit.doc_const)
-        .def("AddFrameTranslationalSpeedLimit",
-            py::overload_cast<const Frame<double>&, const Trajectory<double>&>(
-                &Class::AddFrameTranslationalSpeedLimit),
-            py::arg("constraint_frame"), py::arg("upper_limit"),
-            cls_doc.AddFrameTranslationalSpeedLimit.doc_trajectory)
-        .def("AddFrameAccelerationLimit",
-            py::overload_cast<const Frame<double>&,
-                const Eigen::Ref<const Vector6d>&,
-                const Eigen::Ref<const Vector6d>&, ToppraDiscretization>(
-                &Class::AddFrameAccelerationLimit),
             py::arg("constraint_frame"), py::arg("lower_limit"),
             py::arg("upper_limit"),
-            py::arg("discretization") = ToppraDiscretization::kInterpolation,
-            cls_doc.AddFrameAccelerationLimit.doc_const)
+            cls_doc.AddFrameTranslationalSpeedLimit.doc_trajectory)
         .def("AddFrameAccelerationLimit",
-            py::overload_cast<const Frame<double>&, const Trajectory<double>&,
-                const Trajectory<double>&, ToppraDiscretization>(
+             py::overload_cast<
+                 const Frame<double> &, const Eigen::Ref<const Vector6d> &,
+                 const Eigen::Ref<const Vector6d> &, ToppraDiscretization>(
+                 &Class::AddFrameAccelerationLimit),
+             py::arg("constraint_frame"), py::arg("lower_limit"),
+             py::arg("upper_limit"),
+             py::arg("discretization") = ToppraDiscretization::kInterpolation,
+             cls_doc.AddFrameAccelerationLimit.doc_const)
+        .def(
+            "AddFrameAccelerationLimit",
+            py::overload_cast<const Frame<double> &, const Trajectory<double> &,
+                              const Trajectory<double> &, ToppraDiscretization>(
                 &Class::AddFrameAccelerationLimit),
             py::arg("constraint_frame"), py::arg("lower_limit"),
             py::arg("upper_limit"),

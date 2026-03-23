@@ -297,17 +297,24 @@ Eigen::MatrixXd SampleOrDefault(double t, const Trajectory<double>& path,
 }  // namespace
 
 Binding<BoundingBoxConstraint> Toppra::AddFrameTranslationalSpeedLimit(
-    const Frame<double>& constraint_frame, const double& upper_limit) {
+    const Frame<double>& constraint_frame, const double& lower_limit,
+    const double& upper_limit) {
   const auto upper_bound_traj =
       MakeLimitTrajectory(path_, Vector1<double>::Constant(upper_limit));
-  return AddFrameTranslationalSpeedLimit(constraint_frame, upper_bound_traj);
+  const auto lower_bound_traj =
+      MakeLimitTrajectory(path_, Vector1<double>::Constant(lower_limit));
+  return AddFrameTranslationalSpeedLimit(constraint_frame, upper_bound_traj,
+                                         lower_bound_traj);
 }
 
 Binding<BoundingBoxConstraint> Toppra::AddFrameTranslationalSpeedLimit(
     const Frame<double>& constraint_frame,
+    const Trajectory<double>& lower_limit,
     const Trajectory<double>& upper_limit) {
   DRAKE_DEMAND(upper_limit.rows() == 1);
   DRAKE_DEMAND(upper_limit.cols() == 1);
+  DRAKE_DEMAND(lower_limit.rows() == 1);
+  DRAKE_DEMAND(lower_limit.cols() == 1);
   if (upper_limit.start_time() > path_.end_time() ||
       upper_limit.end_time() < path_.start_time()) {
     throw std::runtime_error(
@@ -322,7 +329,7 @@ Binding<BoundingBoxConstraint> Toppra::AddFrameTranslationalSpeedLimit(
       Vector1<double>::Constant(std::numeric_limits<double>::infinity());
 
   const int N = gridpoints_.size() - 1;
-  Eigen::VectorXd x_lower_bound = Eigen::VectorXd::Zero(N);
+  Eigen::VectorXd x_lower_bound(N);
   Eigen::VectorXd x_upper_bound(N);
 
   for (int knot = 0; knot < N; knot++) {
@@ -336,13 +343,17 @@ Binding<BoundingBoxConstraint> Toppra::AddFrameTranslationalSpeedLimit(
         constraint_frame.CalcSpatialVelocityInWorld(*plant_context_);
     const double speed_squared = velocity.translational().squaredNorm();
 
-    const double sampled_limit =
+    const double sampled_upper_limit =
         SampleOrDefault(t, upper_limit, kInf_mat)(0, 0);
+    const double sampled_lower_limit =
+        SampleOrDefault(t, lower_limit, Vector1<double>::Constant(0.0))(0, 0);
     // Check to avoid performing division by zero.
     if (speed_squared > 0) {
-      x_upper_bound(knot) = std::pow(sampled_limit, 2) / speed_squared;
+      x_upper_bound(knot) = std::pow(sampled_upper_limit, 2) / speed_squared;
+      x_lower_bound(knot) = std::pow(sampled_lower_limit, 2) / speed_squared;
     } else {
       x_upper_bound(knot) = std::numeric_limits<double>::infinity();
+      x_lower_bound(knot) = 0.0;
     }
   }
   auto x_bbox = backward_prog_->AddBoundingBoxConstraint(0, 1, backward_x_);

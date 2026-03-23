@@ -188,7 +188,8 @@ class Toppra {
    * @pydrake_mkdoc_identifier{const}
    */
   Binding<BoundingBoxConstraint> AddFrameTranslationalSpeedLimit(
-      const Frame<double>& constraint_frame, const double& upper_limit);
+      const Frame<double>& constraint_frame, const double& lower_limit,
+      const double& upper_limit);
 
   /**
    * A version of the frame translational speed limit that uses a trajectory for
@@ -207,6 +208,7 @@ class Toppra {
    */
   Binding<BoundingBoxConstraint> AddFrameTranslationalSpeedLimit(
       const Frame<double>& constraint_frame,
+      const Trajectory<double>& lower_limit,
       const Trajectory<double>& upper_limit);
 
   /**
